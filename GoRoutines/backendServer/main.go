@@ -8,6 +8,7 @@ import (
 
 func heartBeat(w http.ResponseWriter, req *http.Request) {
 	fmt.Fprintf(w, "alive\n")
+	fmt.Print("heartbeat here")
 }
 
 func greetings(w http.ResponseWriter, req *http.Request) {

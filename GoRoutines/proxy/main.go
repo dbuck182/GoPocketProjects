@@ -1,14 +1,33 @@
 package main
 
 import (
+	"fmt"
 	"log"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
+	"sync"
 )
 
-func nextUp() *url.URL {
-	beUrl, err := url.Parse("http://localhost:1025")
+type WorkerPool struct {
+	mu      sync.Mutex
+	counter int
+	pool    []string
+}
+
+func (w *WorkerPool) inc() {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.counter == len(w.pool) {
+		w.counter = 0
+	} else {
+		w.counter += 1
+	}
+}
+
+func nextUp(port string) *url.URL {
+	address := fmt.Sprintf("http://localhost:%v", port)
+	beUrl, err := url.Parse(address)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -16,13 +35,12 @@ func nextUp() *url.URL {
 }
 
 func main() {
-
-	// servers := [...]int{1025, 1026, 1027}
+	worker := WorkerPool{pool: []string{"1025", "1026", "1027"}}
 	http.ListenAndServe(":8090", &httputil.ReverseProxy{
 		Rewrite: func(r *httputil.ProxyRequest) {
 			r.SetXForwarded()
-			r.SetURL(nextUp())
-
+			r.SetURL(nextUp(worker.pool[worker.counter]))
+			worker.inc()
 		},
 	})
 
