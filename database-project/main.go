@@ -1,5 +1,0 @@
-package databaseproject
-
-func main() {
-
-}

@@ -7,7 +7,10 @@ import (
 )
 
 func heartBeat(w http.ResponseWriter, req *http.Request) {
-	fmt.Fprintf(w, "alive\n")
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	w.Write([]byte(`{"message":"Alive"}`))
 	fmt.Print("heartbeat here")
 }
 
